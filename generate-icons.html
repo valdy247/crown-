@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generar Iconos</title>
+</head>
+<body>
+    <h1>Iconos generados - Click derecho > Guardar imagen</h1>
+    <h3>icon-192.png</h3>
+    <canvas id="icon192" width="192" height="192"></canvas>
+    <h3>icon-512.png</h3>
+    <canvas id="icon512" width="512" height="512"></canvas>
+    
+    <script>
+        function drawIcon(canvas) {
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const scale = size / 192;
+            
+            // Background
+            ctx.fillStyle = '#1a1a2e';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, 40 * scale);
+            ctx.fill();
+            
+            // Gradient for triangle
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#e94560');
+            grad.addColorStop(1, '#ffd700');
+            
+            // Triangle (roof/crown shape)
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 12 * scale;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(40 * scale, 140 * scale);
+            ctx.lineTo(96 * scale, 50 * scale);
+            ctx.lineTo(152 * scale, 140 * scale);
+            ctx.stroke();
+            
+            // Horizontal line (bevel indicator)
+            ctx.strokeStyle = '#00d9ff';
+            ctx.lineWidth = 6 * scale;
+            ctx.beginPath();
+            ctx.moveTo(60 * scale, 110 * scale);
+            ctx.lineTo(132 * scale, 110 * scale);
+            ctx.stroke();
+            
+            // Center dot
+            ctx.fillStyle = '#ffd700';
+            ctx.beginPath();
+            ctx.arc(96 * scale, 95 * scale, 8 * scale, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        drawIcon(document.getElementById('icon192'));
+        drawIcon(document.getElementById('icon512'));
+        
+        // Auto-download
+        ['icon192', 'icon512'].forEach(id => {
+            const canvas = document.getElementById(id);
+            const link = document.createElement('a');
+            link.download = id.replace('icon', 'icon-') + '.png';
+            link.href = canvas.toDataURL('image/png');
+            // Uncomment to auto-download:
+            // link.click();
+        });
+    </script>
+</body>
+</html>

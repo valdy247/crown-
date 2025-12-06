@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="description" content="Calculadora de ángulos para cortar Crown Molding - Inglete y Bisel">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Crown Molding Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --accent: #e94560;
+            --accent-light: #ff6b6b;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --success: #00d9ff;
+            --gold: #ffd700;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px 0 30px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Method Selection */
+        .method-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .method-card {
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .method-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--gold));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .method-card:hover::before,
+        .method-card:active::before {
+            opacity: 1;
+        }
+
+        .method-card:hover,
+        .method-card:active {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .method-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .method-card h3 .icon {
+            font-size: 1.5rem;
+        }
+
+        .method-card p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .method-card .tag {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        /* Spring Angle Selection */
+        .spring-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .spring-card {
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 25px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .spring-card:hover,
+        .spring-card:active {
+            border-color: var(--success);
+            transform: scale(1.02);
+        }
+
+        .spring-card .angle {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .spring-card .label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        /* Calculator Screen */
+        .calc-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .back-btn {
+            background: var(--bg-card);
+            border: none;
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: var(--bg-secondary);
+        }
+
+        .calc-title {
+            flex: 1;
+        }
+
+        .calc-title h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .calc-title p {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .input-label span {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .input-label .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .slider-container {
+            position: relative;
+            padding: 10px 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Quick Angles */
+        .quick-angles {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--bg-card);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover,
+        .quick-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Results */
+        .results-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 25px 15px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .result-card.miter::before {
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+        }
+
+        .result-card.bevel::before {
+            background: linear-gradient(90deg, var(--success), #00ff88);
+        }
+
+        .result-card .label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .result-card .value {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .result-card.miter .value {
+            color: var(--accent);
+        }
+
+        .result-card.bevel .value {
+            color: var(--success);
+        }
+
+        .result-card .unit {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        /* Corner Type Toggle */
+        .corner-toggle {
+            display: flex;
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 5px;
+            margin-top: 20px;
+        }
+
+        .corner-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .corner-btn.active {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .corner-btn .icon {
+            font-size: 1.2rem;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: var(--bg-card);
+            border-left: 4px solid var(--gold);
+            border-radius: 0 12px 12px 0;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .info-box h4 {
+            color: var(--gold);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box p {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        /* Simple Method Results */
+        .simple-result {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .simple-result .formula {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .simple-result .big-value {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .simple-result .bevel-note {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--bg-secondary);
+        }
+
+        .simple-result .bevel-note .label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .simple-result .bevel-note .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 380px) {
+            .result-card .value {
+                font-size: 2.5rem;
+            }
+            
+            .spring-card .angle {
+                font-size: 2rem;
+            }
+        }
+
+        /* Safe area for notch phones */
+        @supports (padding: max(0px)) {
+            .container {
+                padding-left: max(20px, env(safe-area-inset-left));
+                padding-right: max(20px, env(safe-area-inset-right));
+                padding-bottom: max(20px, env(safe-area-inset-bottom));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🪚 Crown Molding Calculator</h1>
+            <p>Calcula ángulos de inglete y bisel</p>
+        </div>
+
+        <!-- Screen 1: Method Selection -->
+        <div id="screen-method" class="screen active">
+            <div class="method-grid">
+                <div class="method-card" onclick="selectMethod('nested')">
+                    <h3><span class="icon">📐</span> Método Vertical (Nested)</h3>
+                    <p>Coloca la moldura en la sierra como estará en la pared. El lado inferior contra la guía, el superior en la mesa.</p>
+                    <span class="tag">MÁS FÁCIL</span>
+                </div>
+
+                <div class="method-card" onclick="selectMethod('compound')">
+                    <h3><span class="icon">🔧</span> Método Plano (Compound)</h3>
+                    <p>Coloca la moldura plana en la mesa de la sierra con la cara decorativa hacia arriba. Requiere ajustar inglete Y bisel.</p>
+                    <span class="tag">MÁS PRECISO</span>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>💡 Consejo</h4>
+                <p>El método vertical es más sencillo pero requiere una sierra con suficiente altura. El método plano funciona con cualquier sierra de inglete compuesto.</p>
+            </div>
+        </div>
+
+        <!-- Screen 2: Spring Angle Selection (for compound method) -->
+        <div id="screen-spring" class="screen">
+            <div class="calc-header">
+                <button class="back-btn" onclick="goBack('method')">←</button>
+                <div class="calc-title">
+                    <h2>Ángulo de Resorte (Spring)</h2>
+                    <p>Selecciona el ángulo de tu moldura</p>
+                </div>
+            </div>
+
+            <div class="spring-grid">
+                <div class="spring-card" onclick="selectSpring(31)">
+                    <div class="angle">31°</div>
+                    <div class="label">Poco común</div>
+                </div>
+                <div class="spring-card" onclick="selectSpring(33)">
+                    <div class="angle">33°</div>
+                    <div class="label">Poco común</div>
+                </div>
+                <div class="spring-card" onclick="selectSpring(38)">
+                    <div class="angle">38°</div>
+                    <div class="label">Estándar</div>
+                </div>
+                <div class="spring-card" onclick="selectSpring(45)">
+                    <div class="angle">45°</div>
+                    <div class="label">Más común</div>
+                </div>
+                <div class="spring-card" onclick="selectSpring(52)">
+                    <div class="angle">52°</div>
+                    <div class="label">Especial</div>
+                </div>
+                <div class="spring-card" onclick="selectSpring(0)">
+                    <div class="angle">?°</div>
+                    <div class="label">Personalizado</div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>📏 ¿Cómo medir?</h4>
+                <p>El ángulo de resorte es el ángulo entre la parte trasera de la moldura y la pared. Los más comunes son 38° y 45°.</p>
+            </div>
+        </div>
+
+        <!-- Screen 3: Custom Spring Angle -->
+        <div id="screen-custom-spring" class="screen">
+            <div class="calc-header">
+                <button class="back-btn" onclick="goBack('spring')">←</button>
+                <div class="calc-title">
+                    <h2>Ángulo Personalizado</h2>
+                    <p>Ingresa el ángulo de resorte</p>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="input-label">
+                    <span>Ángulo de Resorte</span>
+                    <span class="value" id="custom-spring-value">38°</span>
+                </div>
+                <div class="slider-container">
+                    <input type="range" id="custom-spring-slider" min="20" max="60" value="38" oninput="updateCustomSpring(this.value)">
+                </div>
+                <div class="range-labels">
+                    <span>20°</span>
+                    <span>60°</span>
+                </div>
+                <button class="quick-btn" style="width: 100%; margin-top: 20px; padding: 15px; background: var(--accent);" onclick="confirmCustomSpring()">
+                    Continuar →
+                </button>
+            </div>
+        </div>
+
+        <!-- Screen 4: Nested Method Calculator -->
+        <div id="screen-calc-nested" class="screen">
+            <div class="calc-header">
+                <button class="back-btn" onclick="goBack('method')">←</button>
+                <div class="calc-title">
+                    <h2>Método Vertical</h2>
+                    <p>Moldura en posición</p>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="input-label">
+                    <span>Ángulo de Pared</span>
+                    <span class="value" id="nested-wall-value">90°</span>
+                </div>
+                <div class="slider-container">
+                    <input type="range" id="nested-wall-slider" min="60" max="145" value="90" oninput="updateNestedCalc(this.value)">
+                </div>
+                <div class="range-labels">
+                    <span>60°</span>
+                    <span>145°</span>
+                </div>
+                <div class="quick-angles">
+                    <button class="quick-btn active" onclick="setNestedWall(90)">90°</button>
+                    <button class="quick-btn" onclick="setNestedWall(135)">135°</button>
+                    <button class="quick-btn" onclick="setNestedWall(45)">45°</button>
+                </div>
+            </div>
+
+            <div class="simple-result">
+                <div class="formula">Ángulo de Pared ÷ 2</div>
+                <div class="big-value" id="nested-miter">45°</div>
+                <div class="label" style="color: var(--accent);">INGLETE (MITER)</div>
+                
+                <div class="bevel-note">
+                    <div class="label">BISEL (BEVEL)</div>
+                    <div class="value">0°</div>
+                    <p style="color: var(--text-secondary); font-size: 0.75rem; margin-top: 5px;">Sin bisel en método vertical</p>
+                </div>
+            </div>
+
+            <div class="corner-toggle">
+                <button class="corner-btn active" onclick="setCornerType('inside', this)">
+                    <span class="icon">↙️</span> Esquina Interior
+                </button>
+                <button class="corner-btn" onclick="setCornerType('outside', this)">
+                    <span class="icon">↗️</span> Esquina Exterior
+                </button>
+            </div>
+
+            <div class="info-box" id="nested-corner-info">
+                <h4>↙️ Esquina Interior</h4>
+                <p>La parte superior de la moldura será más corta.</p>
+            </div>
+        </div>
+
+        <!-- Screen 5: Compound Method Calculator -->
+        <div id="screen-calc-compound" class="screen">
+            <div class="calc-header">
+                <button class="back-btn" onclick="goBack('spring')">←</button>
+                <div class="calc-title">
+                    <h2>Método Plano</h2>
+                    <p>Spring: <span id="compound-spring-display">45°</span></p>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="input-label">
+                    <span>Ángulo de Pared</span>
+                    <span class="value" id="compound-wall-value">90°</span>
+                </div>
+                <div class="slider-container">
+                    <input type="range" id="compound-wall-slider" min="60" max="145" value="90" oninput="updateCompoundCalc(this.value)">
+                </div>
+                <div class="range-labels">
+                    <span>60°</span>
+                    <span>145°</span>
+                </div>
+                <div class="quick-angles">
+                    <button class="quick-btn active" onclick="setCompoundWall(90)">90°</button>
+                    <button class="quick-btn" onclick="setCompoundWall(135)">135°</button>
+                    <button class="quick-btn" onclick="setCompoundWall(45)">45°</button>
+                </div>
+            </div>
+
+            <div class="results-section">
+                <div class="result-card miter">
+                    <div class="label">Inglete</div>
+                    <div class="value" id="compound-miter">35.3<span class="unit">°</span></div>
+                </div>
+                <div class="result-card bevel">
+                    <div class="label">Bisel</div>
+                    <div class="value" id="compound-bevel">30.0<span class="unit">°</span></div>
+                </div>
+            </div>
+
+            <div class="corner-toggle">
+                <button class="corner-btn active" onclick="setCornerType('inside', this)">
+                    <span class="icon">↙️</span> Interior
+                </button>
+                <button class="corner-btn" onclick="setCornerType('outside', this)">
+                    <span class="icon">↗️</span> Exterior
+                </button>
+            </div>
+
+            <div class="info-box" id="compound-corner-info">
+                <h4>💡 Recuerda</h4>
+                <p>Voltea la moldura para cortar cada extremo de la esquina. Siempre haz cortes de prueba en material sobrante.</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Desarrollado por <strong>Handy50</strong></p>
+            <p>Crown Molding Calculator © 2025</p>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let currentMethod = null;
+        let springAngle = 45;
+        let wallAngle = 90;
+        let cornerType = 'inside';
+
+        // Navigation
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + screenId).classList.add('active');
+        }
+
+        function goBack(screen) {
+            showScreen(screen);
+        }
+
+        function selectMethod(method) {
+            currentMethod = method;
+            if (method === 'nested') {
+                showScreen('calc-nested');
+            } else {
+                showScreen('spring');
+            }
+        }
+
+        function selectSpring(angle) {
+            if (angle === 0) {
+                showScreen('custom-spring');
+            } else {
+                springAngle = angle;
+                document.getElementById('compound-spring-display').textContent = angle + '°';
+                updateCompoundCalc(wallAngle);
+                showScreen('calc-compound');
+            }
+        }
+
+        function updateCustomSpring(value) {
+            document.getElementById('custom-spring-value').textContent = value + '°';
+        }
+
+        function confirmCustomSpring() {
+            springAngle = parseInt(document.getElementById('custom-spring-slider').value);
+            document.getElementById('compound-spring-display').textContent = springAngle + '°';
+            updateCompoundCalc(wallAngle);
+            showScreen('calc-compound');
+        }
+
+        // Nested Method Calculator
+        function updateNestedCalc(value) {
+            wallAngle = parseInt(value);
+            document.getElementById('nested-wall-value').textContent = value + '°';
+            document.getElementById('nested-wall-slider').value = value;
+            
+            const miter = (wallAngle / 2).toFixed(1);
+            document.getElementById('nested-miter').textContent = miter + '°';
+            
+            updateQuickButtons('nested', value);
+        }
+
+        function setNestedWall(value) {
+            updateNestedCalc(value);
+        }
+
+        // Compound Method Calculator
+        function calculateCompoundAngles(wallAngle, springAngle) {
+            // Convert to radians
+            const wallRad = (wallAngle * Math.PI) / 180;
+            const springRad = (springAngle * Math.PI) / 180;
+            
+            // Formula for compound miter saw angles
+            // Miter angle = arctan(sin(spring) * tan(wall/2))
+            // Bevel angle = arcsin(cos(spring) * sin(wall/2))
+            
+            const halfWall = wallRad / 2;
+            
+            const miterRad = Math.atan(Math.sin(springRad) / Math.tan(halfWall));
+            const bevelRad = Math.asin(Math.cos(springRad) * Math.sin(halfWall));
+            
+            // Convert back to degrees
+            let miter = Math.abs((miterRad * 180) / Math.PI);
+            let bevel = Math.abs((bevelRad * 180) / Math.PI);
+            
+            return { miter: miter.toFixed(1), bevel: bevel.toFixed(1) };
+        }
+
+        function updateCompoundCalc(value) {
+            wallAngle = parseInt(value);
+            document.getElementById('compound-wall-value').textContent = value + '°';
+            document.getElementById('compound-wall-slider').value = value;
+            
+            const angles = calculateCompoundAngles(wallAngle, springAngle);
+            document.getElementById('compound-miter').innerHTML = angles.miter + '<span class="unit">°</span>';
+            document.getElementById('compound-bevel').innerHTML = angles.bevel + '<span class="unit">°</span>';
+            
+            updateQuickButtons('compound', value);
+        }
+
+        function setCompoundWall(value) {
+            updateCompoundCalc(value);
+        }
+
+        // Quick Buttons
+        function updateQuickButtons(type, value) {
+            const prefix = type === 'nested' ? '#screen-calc-nested' : '#screen-calc-compound';
+            document.querySelectorAll(prefix + ' .quick-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent === value + '°') {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Corner Type
+        function setCornerType(type, btn) {
+            cornerType = type;
+            
+            // Update buttons
+            btn.parentElement.querySelectorAll('.corner-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            // Update info boxes
+            const nestedInfo = document.getElementById('nested-corner-info');
+            const compoundInfo = document.getElementById('compound-corner-info');
+            
+            if (type === 'inside') {
+                nestedInfo.innerHTML = '<h4>↙️ Esquina Interior</h4><p>La parte superior de la moldura será más corta.</p>';
+                compoundInfo.innerHTML = '<h4>💡 Esquina Interior</h4><p>Voltea la moldura para cortar cada extremo. La parte superior será más corta.</p>';
+            } else {
+                nestedInfo.innerHTML = '<h4>↗️ Esquina Exterior</h4><p>La parte inferior de la moldura será más corta.</p>';
+                compoundInfo.innerHTML = '<h4>💡 Esquina Exterior</h4><p>Voltea la moldura para cortar cada extremo. La parte inferior será más corta.</p>';
+            }
+        }
+
+        // Initialize
+        updateNestedCalc(90);
+        updateCompoundCalc(90);
+
+        // Service Worker Registration for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.log('SW registration failed'));
+            });
+        }
+    </script>
+</body>
+</html>
