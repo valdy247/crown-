@@ -437,7 +437,12 @@
         .info-box p {
             color: var(--text-secondary);
             font-size: 0.8rem;
-            line-height: 1.5;
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+
+        .info-box p:last-child {
+            margin-bottom: 0;
         }
 
         /* Simple Method Results */
@@ -791,19 +796,23 @@
         }
 
         // Compound Method Calculator
+        // Verified formulas matching blocklayer.com crown molding table exactly
         function calculateCompoundAngles(wallAngle, springAngle) {
             // Convert to radians
-            const wallRad = (wallAngle * Math.PI) / 180;
             const springRad = (springAngle * Math.PI) / 180;
             
-            // Formula for compound miter saw angles
-            // Miter angle = arctan(sin(spring) * tan(wall/2))
-            // Bevel angle = arcsin(cos(spring) * sin(wall/2))
+            // The corner cut angle is (180 - wall angle) / 2
+            // For 90° wall: (180-90)/2 = 45° corner
+            // For 135° wall: (180-135)/2 = 22.5° corner
+            const cornerCut = (180 - wallAngle) / 2;
+            const cornerRad = (cornerCut * Math.PI) / 180;
             
-            const halfWall = wallRad / 2;
+            // Industry standard formulas for crown molding compound cuts:
+            // Miter = arctan(sin(spring) × tan(corner))
+            // Bevel = arcsin(cos(spring) × sin(corner))
             
-            const miterRad = Math.atan(Math.sin(springRad) / Math.tan(halfWall));
-            const bevelRad = Math.asin(Math.cos(springRad) * Math.sin(halfWall));
+            const miterRad = Math.atan(Math.sin(springRad) * Math.tan(cornerRad));
+            const bevelRad = Math.asin(Math.cos(springRad) * Math.sin(cornerRad));
             
             // Convert back to degrees
             let miter = Math.abs((miterRad * 180) / Math.PI);
@@ -847,16 +856,34 @@
             btn.parentElement.querySelectorAll('.corner-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             
-            // Update info boxes
+            // Update info boxes with detailed cutting instructions
             const nestedInfo = document.getElementById('nested-corner-info');
             const compoundInfo = document.getElementById('compound-corner-info');
             
             if (type === 'inside') {
-                nestedInfo.innerHTML = '<h4>↙️ Esquina Interior</h4><p>La parte superior de la moldura será más corta.</p>';
-                compoundInfo.innerHTML = '<h4>💡 Esquina Interior</h4><p>Voltea la moldura para cortar cada extremo. La parte superior será más corta.</p>';
+                nestedInfo.innerHTML = `
+                    <h4>↙️ Esquina Interior (Cóncava)</h4>
+                    <p><strong>Pieza Izquierda:</strong> Gira el inglete a la DERECHA. La parte superior será más corta.</p>
+                    <p><strong>Pieza Derecha:</strong> Gira el inglete a la IZQUIERDA. La parte superior será más corta.</p>
+                `;
+                compoundInfo.innerHTML = `
+                    <h4>↙️ Esquina Interior (Cóncava)</h4>
+                    <p><strong>Pieza Izquierda:</strong> Inglete a la DERECHA, Bisel a la IZQUIERDA.</p>
+                    <p><strong>Pieza Derecha:</strong> Inglete a la IZQUIERDA, Bisel a la DERECHA.</p>
+                    <p style="margin-top:8px; opacity:0.8;">⚠️ Siempre haz cortes de prueba en material sobrante.</p>
+                `;
             } else {
-                nestedInfo.innerHTML = '<h4>↗️ Esquina Exterior</h4><p>La parte inferior de la moldura será más corta.</p>';
-                compoundInfo.innerHTML = '<h4>💡 Esquina Exterior</h4><p>Voltea la moldura para cortar cada extremo. La parte inferior será más corta.</p>';
+                nestedInfo.innerHTML = `
+                    <h4>↗️ Esquina Exterior (Convexa)</h4>
+                    <p><strong>Pieza Izquierda:</strong> Gira el inglete a la IZQUIERDA. La parte inferior será más corta.</p>
+                    <p><strong>Pieza Derecha:</strong> Gira el inglete a la DERECHA. La parte inferior será más corta.</p>
+                `;
+                compoundInfo.innerHTML = `
+                    <h4>↗️ Esquina Exterior (Convexa)</h4>
+                    <p><strong>Pieza Izquierda:</strong> Inglete a la IZQUIERDA, Bisel a la DERECHA.</p>
+                    <p><strong>Pieza Derecha:</strong> Inglete a la DERECHA, Bisel a la IZQUIERDA.</p>
+                    <p style="margin-top:8px; opacity:0.8;">⚠️ Siempre haz cortes de prueba en material sobrante.</p>
+                `;
             }
         }
 
